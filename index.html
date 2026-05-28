@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saket Sahu — AI Video Editor & Motion Designer</title>
+  <meta name="description" content="AI Video Editor & Motion Designer with 7+ years of craft. Cinematic showreels, 3D animation, motion graphics and branded content.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Space+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky: #dff0f7;
+      --sky-mid: #b8dff0;
+      --sky-deep: #7ec8e3;
+      --ocean: #3a9bbf;
+      --teal: #1d7a96;
+      --mint: #c8eee4;
+      --mint-mid: #8fd4c0;
+      --foam: #f0fafb;
+      --white: #ffffff;
+      --sand: #f5f0e8;
+      --text: #1a2e38;
+      --text-mid: #3d5a6a;
+      --text-dim: #6e8fa0;
+      --text-faint: #a8c4d0;
+      --accent: #f0a500;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--sky);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─ CURSOR ─ */
+    .cursor {
+      position: fixed; width: 10px; height: 10px;
+      background: var(--ocean); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .25s, height .25s;
+      mix-blend-mode: multiply;
+    }
+    .cursor-ring {
+      position: fixed; width: 38px; height: 38px;
+      border: 1.5px solid rgba(58,155,191,.45); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width .22s, height .22s, border-color .3s;
+    }
+    .cursor.big { width: 18px; height: 18px; }
+    .cursor-ring.big { width: 64px; height: 64px; border-color: rgba(58,155,191,.7); }
+
+    /* ─ SKY BG ─ */
+    .sky-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: linear-gradient(175deg,#c9eaf7 0%,#dff4fb 25%,#eaf8f4 55%,#f0fbf7 80%,#fdfaf4 100%);
+    }
+    .cloud {
+      position: fixed; border-radius: 50%; pointer-events: none;
+      z-index: 0; background: white; filter: blur(60px); opacity: .55;
+    }
+    .c1 { width:520px;height:260px;top:-60px;left:5%;animation:drift1 28s ease-in-out infinite; }
+    .c2 { width:380px;height:200px;top:80px;right:8%;animation:drift2 34s ease-in-out infinite; }
+    .c3 { width:280px;height:140px;top:40%;left:15%;animation:drift1 38s ease-in-out infinite reverse; }
+    .c4 { width:440px;height:200px;bottom:20%;right:5%;animation:drift2 30s ease-in-out infinite; }
+    .c5 { width:200px;height:100px;top:60%;left:55%;animation:drift1 42s ease-in-out infinite; }
+    @keyframes drift1 { 0%,100%{transform:translateX(0) translateY(0)} 33%{transform:translateX(30px) translateY(-20px)} 66%{transform:translateX(-20px) translateY(15px)} }
+    @keyframes drift2 { 0%,100%{transform:translateX(0) translateY(0)} 33%{transform:translateX(-25px) translateY(18px)} 66%{transform:translateX(35px) translateY(-12px)} }
+
+    /* ─ NAV ─ */
+    nav {
+      position: fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:22px 60px; transition:all .4s ease;
+    }
+    nav.scrolled {
+      background:rgba(255,255,255,.72); backdrop-filter:blur(20px);
+      -webkit-backdrop-filter:blur(20px);
+      border-bottom:1px solid rgba(255,255,255,.85);
+      padding:16px 60px; box-shadow:0 4px 30px rgba(58,155,191,.07);
+    }
+    .nav-logo {
+      font-family:'Playfair Display',serif; font-size:22px;
+      letter-spacing:1px; color:var(--teal); text-decoration:none; font-weight:700;
+    }
+    .nav-logo span { color:var(--ocean); font-style:italic; }
+    .nav-links { display:flex; gap:36px; list-style:none; }
+    .nav-links a {
+      font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+      color:var(--text-mid); text-decoration:none; font-weight:500;
+      position:relative; transition:color .3s;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:-3px; left:0; width:0; height:1.5px;
+      background:linear-gradient(90deg,var(--ocean),var(--mint-mid));
+      transition:width .3s ease; border-radius:2px;
+    }
+    .nav-links a:hover { color:var(--teal); }
+    .nav-links a:hover::after { width:100%; }
+    .nav-cta {
+      font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+      font-weight:600; color:var(--white);
+      background:linear-gradient(135deg,var(--ocean),var(--teal));
+      border:none; padding:11px 26px; border-radius:100px;
+      text-decoration:none; cursor:none;
+      box-shadow:0 4px 20px rgba(58,155,191,.35); transition:all .3s ease;
+    }
+    .nav-cta:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(58,155,191,.45); }
+
+    /* ─ HERO ─ */
+    .hero {
+      min-height:100vh; display:grid; grid-template-columns:1fr 1fr;
+      align-items:center; padding:120px 60px 80px;
+      position:relative; z-index:2; gap:60px;
+    }
+    .hero-tag {
+      display:inline-flex; align-items:center; gap:8px;
+      font-family:'Space Mono',monospace; font-size:10px;
+      letter-spacing:2px; text-transform:uppercase; color:var(--ocean);
+      margin-bottom:22px; background:rgba(126,200,227,.15);
+      border:1px solid rgba(126,200,227,.35); padding:6px 14px;
+      border-radius:100px; opacity:0; animation:fadeUp .8s ease .2s forwards;
+    }
+    .pulse-dot {
+      width:6px; height:6px; border-radius:50%; background:var(--ocean);
+      animation:pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.5)} }
+    .hero-name {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(60px,8vw,112px); line-height:.92; color:var(--teal);
+      opacity:0; animation:fadeUp .9s ease .4s forwards; margin-bottom:18px;
+    }
+    .hero-name .italic { font-style:italic; color:var(--ocean); }
+    .hero-role {
+      font-size:15px; color:var(--text-dim); font-weight:400;
+      letter-spacing:.5px; margin-bottom:28px; line-height:1.6;
+      opacity:0; animation:fadeUp .9s ease .6s forwards;
+    }
+    .hero-role strong { color:var(--text-mid); font-weight:600; }
+    .hero-body {
+      font-size:14px; color:var(--text-dim); line-height:1.85;
+      max-width:420px; margin-bottom:40px;
+      opacity:0; animation:fadeUp .9s ease .7s forwards;
+    }
+    .hero-body strong { color:var(--teal); font-weight:500; }
+    .hero-actions {
+      display:flex; gap:14px;
+      opacity:0; animation:fadeUp .9s ease .85s forwards;
+    }
+    .btn-ocean {
+      font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+      font-weight:600; color:var(--white);
+      background:linear-gradient(135deg,var(--ocean),var(--teal));
+      padding:13px 30px; border-radius:100px; text-decoration:none;
+      box-shadow:0 6px 24px rgba(58,155,191,.35); transition:all .3s;
+      cursor:none; display:inline-block;
+    }
+    .btn-ocean:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(58,155,191,.45); }
+    .hero-stats {
+      display:flex; gap:48px; margin-top:48px;
+      opacity:0; animation:fadeUp .9s ease 1s forwards;
+    }
+    .stat-num {
+      font-family:'Playfair Display',serif; font-size:44px;
+      color:var(--teal); font-weight:700; line-height:1;
+    }
+    .stat-num sup { font-size:18px; vertical-align:super; color:var(--ocean); }
+    .stat-label { font-size:11px; color:var(--text-dim); margin-top:4px; letter-spacing:.5px; }
+
+    /* ─ HERO RIGHT ─ */
+    .hero-right { display:flex; justify-content:center; align-items:center; }
+    .hero-card {
+      position:relative; width:340px; height:420px;
+      opacity:0; animation:fadeUp 1s ease .5s forwards;
+    }
+    .deco-ring {
+      position:absolute; border-radius:50%; border:1px solid rgba(58,155,191,.18);
+    }
+    .ring1 { width:340px;height:340px;top:40px;left:0; animation:spin 25s linear infinite; }
+    .ring2 { width:240px;height:240px;top:90px;left:50px; animation:spin 18s linear infinite reverse; }
+    @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+    .floating-card {
+      position:absolute; top:16px; right:-20px; z-index:3;
+      background:rgba(255,255,255,.75); backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.9); border-radius:16px;
+      padding:14px 20px; box-shadow:0 12px 40px rgba(29,122,150,.1);
+      animation:floatY 5s ease-in-out infinite;
+    }
+    .fc-label { font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-faint);margin-bottom:5px; }
+    .fc-val { font-family:'Playfair Display',serif;font-size:17px;color:var(--teal);font-weight:700; }
+    .fc-sub { font-size:10px;color:var(--text-dim);margin-top:2px; }
+    .hero-photo-wrap {
+      position:absolute; top:50%;left:50%; transform:translate(-50%,-50%);
+      width:220px; height:280px; border-radius:24px; overflow:hidden;
+      border:3px solid rgba(255,255,255,.8);
+      box-shadow:0 20px 60px rgba(29,122,150,.2);
+      background:linear-gradient(135deg,var(--sky-mid),var(--mint));
+    }
+    .hero-photo-wrap img { width:100%;height:100%;object-fit:cover; }
+    .floating-badge {
+      position:absolute; bottom:20px; left:-10px; z-index:3;
+      background:rgba(255,255,255,.85); backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.9); border-radius:100px;
+      padding:10px 20px; font-size:11px; font-weight:600;
+      color:var(--teal); display:flex; align-items:center; gap:8px;
+      box-shadow:0 8px 30px rgba(29,122,150,.12);
+      animation:floatY 5s ease-in-out 1.5s infinite;
+    }
+    .dot-live {
+      width:7px;height:7px;border-radius:50%;background:#22c55e;
+      box-shadow:0 0 8px rgba(34,197,94,.6);
+      animation:pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+    /* ─ SCROLL HINT ─ */
+    .scroll-hint {
+      position:absolute; bottom:32px; left:60px;
+      display:flex; align-items:center; gap:12px;
+      opacity:0; animation:fadeIn 1s ease 1.5s forwards;
+    }
+    .scroll-line { width:40px;height:1px;background:linear-gradient(90deg,var(--ocean),transparent); }
+    .scroll-text { font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-faint); }
+
+    /* ─ TICKER ─ */
+    .ticker-section {
+      background:linear-gradient(135deg,var(--ocean) 0%,var(--teal) 100%);
+      overflow:hidden; padding:16px 0; position:relative; z-index:2;
+    }
+    .ticker { display:flex; gap:0; animation:ticker 25s linear infinite; width:max-content; }
+    .ticker-item {
+      font-family:'Space Mono',monospace; font-size:11px;
+      letter-spacing:3px; text-transform:uppercase;
+      color:rgba(255,255,255,.7); padding:0 44px;
+      white-space:nowrap; display:flex; align-items:center; gap:44px;
+    }
+    .ticker-item::after { content:'◦'; color:rgba(255,255,255,.35); font-size:12px; }
+    @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ─ SHARED ─ */
+    .section-eyebrow {
+      display:inline-flex; align-items:center; gap:8px;
+      font-family:'Space Mono',monospace; font-size:10px;
+      letter-spacing:2.5px; text-transform:uppercase;
+      color:var(--ocean); margin-bottom:16px;
+    }
+    .section-eyebrow::before {
+      content:''; width:20px; height:1.5px;
+      background:linear-gradient(90deg,var(--ocean),var(--sky-deep)); border-radius:2px;
+    }
+    .section-title {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(40px,5vw,64px); line-height:1.05;
+      color:var(--teal); font-weight:700;
+    }
+    .section-title em { font-style:italic; color:var(--ocean); }
+
+    /* ─ WORK SECTION ─ */
+    .work-section { padding:110px 60px; position:relative; z-index:2; }
+    .work-header {
+      display:flex; align-items:flex-end;
+      justify-content:space-between; margin-bottom:56px;
+    }
+
+    /* ─ FEATURED VIDEO CARDS ─ */
+    .featured-grid {
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:24px; align-items:stretch;
+    }
+    
+    @media (max-width: 1024px) {
+      .featured-grid {
+        grid-template-columns:repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .featured-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .featured-card {
+      position:relative; border-radius:20px; overflow:hidden;
+      cursor:none;
+      background:rgba(10, 30, 40, 0.08);
+      border:1.5px solid rgba(126, 200, 227, 0.2);
+      transition:transform .4s cubic-bezier(.25,.46,.45,.94),box-shadow .4s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .featured-card:hover {
+      transform:translateY(-8px) scale(1.01);
+      box-shadow:0 24px 60px rgba(29,122,150,.22);
+    }
+    .featured-thumb {
+      width:100%; overflow:hidden;
+      background:rgba(29,122,150,.12);
+      aspect-ratio:1/1;
+    }
+    .featured-thumb img {
+      width:100%; height:100%; object-fit:cover; display:block;
+      transition:transform .6s cubic-bezier(.25,.46,.45,.94),filter .4s;
+      filter:brightness(.88) saturate(.9);
+    }
+    .featured-card:hover .featured-thumb img {
+      transform:scale(1.06); filter:brightness(.95) saturate(1);
+    }
+    .featured-play-btn {
+      position:absolute; top:50%; left:50%;
+      transform:translate(-50%,-50%) scale(.7);
+      width:58px; height:58px; border-radius:50%;
+      background:rgba(255,255,255,.92);
+      display:flex; align-items:center; justify-content:center;
+      font-size:18px; color:var(--teal); opacity:0;
+      transition:all .35s ease; padding-left:4px;
+      box-shadow:0 8px 28px rgba(0,0,0,.18);
+      z-index: 2;
+    }
+    .featured-card:hover .featured-play-btn { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    .featured-info { 
+      padding:18px 20px 20px; 
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .featured-tag {
+      font-family:'Space Mono',monospace; font-size:9px;
+      letter-spacing:2px; text-transform:uppercase;
+      color:var(--ocean); margin-bottom:6px;
+    }
+    .featured-title {
+      font-family:'Playfair Display',serif;
+      font-size:18px; color:var(--teal); font-weight:700; line-height:1.2;
+    }
+
+    /* ─ COMPANIES STRIP ─ */
+    .companies-strip { padding:24px 60px; position:relative; z-index:2; }
+    .companies-strip-inner {
+      display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap;
+      padding:18px 32px; border-radius:100px;
+      background:rgba(255,255,255,.45); backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+      border:1px solid rgba(255,255,255,.7);
+    }
+    .strip-label {
+      font-family:'Space Mono',monospace; font-size:9px;
+      letter-spacing:2px; text-transform:uppercase;
+      color:var(--text-faint); white-space:nowrap;
+    }
+    .strip-logos { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .strip-item {
+      font-family:'Plus Jakarta Sans',sans-serif; font-size:12px;
+      font-weight:500; color:var(--text-mid); text-decoration:none;
+      transition:color .25s; cursor:none;
+    }
+    .strip-item:hover { color:var(--ocean); }
+    .strip-dot { color:var(--text-faint); font-size:14px; user-select:none; }
+
+    /* ─ REEL SECTION ─ */
+    .reel-section { padding:80px 60px 110px; position:relative; z-index:2; }
+    .reel-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:50px; }
+
+    /* ─ MASONRY REEL GRID ─ */
+    .masonry-grid {
+      column-count: 4;
+      column-gap: 16px;
+      width: 100%;
+    }
+    
+    @media (max-width: 1200px) {
+      .masonry-grid { column-count: 3; }
+    }
+    @media (max-width: 768px) {
+      .masonry-grid { column-count: 2; }
+    }
+    @media (max-width: 480px) {
+      .masonry-grid { column-count: 1; }
+    }
+
+    .masonry-item {
+      display: inline-block;
+      width: 100%;
+      margin-bottom: 16px;
+      border-radius: 16px; overflow:hidden; cursor:none;
+      transition:transform .4s cubic-bezier(.25,.46,.45,.94),box-shadow .4s;
+      background:rgba(15,35,50,.4);
+      break-inside: avoid;
+    }
+    .masonry-item:hover { transform:translateY(-6px) scale(1.01); box-shadow:0 18px 44px rgba(29,122,150,.2); }
+    .masonry-vertical .masonry-thumb { aspect-ratio:9/16; }
+    .masonry-square .masonry-thumb { aspect-ratio:1/1; }
+    .masonry-wide .masonry-thumb { aspect-ratio:16/9; }
+    .masonry-thumb { position:relative; width:100%; overflow:hidden; }
+    .masonry-thumb img {
+      width:100%; height:100%; object-fit:cover; display:block;
+      transition:transform .5s cubic-bezier(.25,.46,.45,.94),filter .4s;
+      filter:brightness(.85) saturate(.85);
+    }
+    .masonry-item:hover .masonry-thumb img { transform:scale(1.07); filter:brightness(1) saturate(1); }
+    .masonry-overlay {
+      position:absolute; inset:0;
+      background:linear-gradient(to top,rgba(20,70,90,.75) 0%,transparent 55%);
+      display:flex; flex-direction:column;
+      justify-content:flex-end; align-items:flex-start;
+      padding:16px; opacity:0; transition:opacity .35s ease;
+    }
+    .masonry-item:hover .masonry-overlay { opacity:1; }
+    .masonry-play { font-size:22px; color:white; margin-bottom:8px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.4)); }
+    .masonry-info { display:flex; flex-direction:column; gap:3px; }
+    .masonry-client { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,255,255,.7); }
+    .masonry-title { font-family:'Playfair Display',serif; font-size:13px; color:white; font-weight:700; line-height:1.2; }
+
+    /* ─ CINEMA MODAL ─ */
+    .cinema-modal {
+      position:fixed; inset:0;
+      background:rgba(10,25,33,.65); backdrop-filter:blur(15px);
+      -webkit-backdrop-filter:blur(15px); z-index:10000;
+      display:flex; align-items:center; justify-content:center;
+      opacity:0; pointer-events:none; transition:opacity .4s ease;
+    }
+    .cinema-modal.active { opacity:1; pointer-events:auto; }
+    .cinema-modal-content {
+      width:min(700px,92vw); height:min(700px,85vh);
+      position:relative; background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.15); border-radius:24px;
+      box-shadow:0 30px 80px rgba(0,0,0,.4); overflow:hidden; padding:10px;
+      transition:width .3s ease,height .3s ease;
+    }
+    .cinema-modal-close {
+      position:absolute; top:15px; right:15px; width:36px; height:36px;
+      border-radius:50%; background:rgba(255,255,255,.15);
+      border:1px solid rgba(255,255,255,.25); color:white; font-size:20px;
+      cursor:none; z-index:10; display:flex; align-items:center; justify-content:center;
+      transition:all .3s;
+    }
+    .cinema-modal-close:hover { background:white; color:black; transform:rotate(90deg); }
+    .cinema-player-container { width:100%; height:100%; border-radius:16px; overflow:hidden; background:black; }
+
+    /* ─ ABOUT ─ */
+    .about-section {
+      padding:110px 60px; display:grid;
+      grid-template-columns:1fr 1fr; gap:80px;
+      align-items:center; position:relative; z-index:2;
+    }
+    .about-quote {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(40px,5vw,68px); line-height:1;
+      color:var(--teal); margin-bottom:32px; font-weight:700;
+    }
+    .about-quote em { font-style:italic; color:var(--ocean); }
+    .about-quote .stroke { -webkit-text-stroke:1.5px var(--sky-mid); color:transparent; }
+    .about-body { font-size:14px; color:var(--text-dim); line-height:1.9; max-width:460px; margin-bottom:36px; }
+    .about-body strong { color:var(--teal); font-weight:500; }
+    .about-right { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+    /* ─ TOOL GLASS CARDS ─ */
+    .tool-glass-card {
+      position:relative; background:rgba(255,255,255,.55);
+      backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+      border:1.5px solid rgba(255,255,255,.85); border-radius:20px;
+      padding:30px 20px; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      transition:all .35s ease; box-shadow:0 10px 30px rgba(29,122,150,.05);
+      cursor:none; animation:bobFloat 4.2s ease-in-out infinite;
+    }
+    .tool-glass-card:nth-child(1){animation-delay:0s}
+    .tool-glass-card:nth-child(2){animation-delay:.7s}
+    .tool-glass-card:nth-child(3){animation-delay:1.4s}
+    .tool-glass-card:nth-child(4){animation-delay:2.1s}
+    .tool-glass-card:nth-child(5){animation-delay:2.8s}
+    .tool-glass-card:nth-child(6){animation-delay:3.5s}
+    @keyframes bobFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    .tool-glass-card:hover {
+      background:rgba(255,255,255,.9); transform:translateY(-18px) scale(1.04)!important;
+      box-shadow:0 20px 48px rgba(29,122,150,.16); border-color:rgba(126,200,227,.5);
+    }
+    .tool-logo-ae { width:52px;height:52px;background:#00003c;border:2px solid #8c8cff;border-radius:12px;color:#8c8cff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(140,140,255,.35); }
+    .tool-logo-pr { width:52px;height:52px;background:#002200;border:2px solid #2fff2f;border-radius:12px;color:#2fff2f;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(47,255,47,.35); }
+    .tool-logo-ps { width:52px;height:52px;background:#00122e;border:2px solid #00a4ff;border-radius:12px;color:#00a4ff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(0,164,255,.35); }
+    .tool-logo-blender,.tool-logo-davinci,.tool-logo-c4d { width:52px;height:52px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 10px rgba(0,0,0,.1)); }
+    .tool-card-name { font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-mid);margin-top:14px;font-weight:600; }
+
+    /* ─ SOCIALS ─ */
+    .social-section { padding:80px 60px; position:relative; z-index:2; }
+    .social-inner {
+      border-radius:24px; background:linear-gradient(135deg,rgba(200,238,228,.5),rgba(184,223,240,.5));
+      backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.72); padding:56px 60px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:48px; flex-wrap:wrap; box-shadow:0 8px 40px rgba(29,122,150,.07);
+    }
+    .social-left h3 { font-family:'Playfair Display',serif;font-size:42px;color:var(--teal);font-weight:700;line-height:1.1; }
+    .social-left h3 em { font-style:italic;color:var(--ocean); }
+    .social-left p { font-size:13px;color:var(--text-dim);margin-top:8px; }
+    .social-links { display:flex;flex-wrap:wrap;gap:10px; }
+    .social-link {
+      font-family:'Space Mono',monospace; font-size:10px;
+      letter-spacing:1.5px; text-transform:uppercase; color:var(--text-mid);
+      text-decoration:none; padding:11px 20px; border-radius:100px;
+      background:rgba(255,255,255,.7); border:1.5px solid rgba(255,255,255,.9);
+      display:flex; align-items:center; gap:7px; transition:all .3s ease; cursor:none;
+    }
+    .social-link:hover { background:linear-gradient(135deg,var(--ocean),var(--teal));color:white;border-color:transparent;transform:translateY(-3px);box-shadow:0 8px 22px rgba(29,122,150,.25); }
+    .sdot { width:5px;height:5px;border-radius:50%;background:currentColor; }
+
+    /* ─ CTA ─ */
+    .cta-section { padding:150px 60px;text-align:center;position:relative;z-index:2; }
+    .cta-blob { position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:500px;background:radial-gradient(ellipse,rgba(126,200,227,.2),transparent 70%);pointer-events:none;z-index:-1;animation:floatY 8s ease-in-out infinite; }
+    .cta-eyebrow { font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--ocean);margin-bottom:24px; }
+    .cta-headline { font-family:'Playfair Display',serif;font-size:clamp(56px,8vw,110px);line-height:.92;color:var(--teal);margin-bottom:40px;font-weight:700; }
+    .cta-headline em { font-style:italic;color:var(--ocean); }
+    .cta-headline .stroke { -webkit-text-stroke:1.5px var(--sky-deep);color:transparent; }
+    .cta-email { display:inline-block;margin-bottom:44px;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:1px;color:var(--text-dim);text-decoration:none;transition:color .3s;border-bottom:1px dashed rgba(58,155,191,.3);padding-bottom:3px; }
+    .cta-email:hover { color:var(--ocean);border-bottom-color:var(--ocean); }
+
+    /* ─ FOOTER ─ */
+    footer { padding:28px 60px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(126,200,227,.2);position:relative;z-index:2;background:rgba(255,255,255,.25); }
+    .footer-copy { font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.5px;color:var(--text-faint); }
+    .footer-logo { font-family:'Playfair Display',serif;font-size:15px;letter-spacing:1px;color:var(--teal);opacity:.35; }
+    .footer-back { font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-faint);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .3s; }
+    .footer-back:hover { color:var(--ocean); }
+
+    /* ─ SCROLL REVEAL ─ */
+    .reveal { opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s ease; }
+    .reveal.visible { opacity:1;transform:translateY(0); }
+    .d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s} .d4{transition-delay:.4s}
+
+    /* ─ KEYFRAMES ─ */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+
+  </style>
+</head>
+
+<body>
+  <div class="sky-bg"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <div class="cloud c5"></div>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">Saket<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#reel">Reel</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <a href="mailto:officialsaketsahu@gmail.com" class="nav-cta">Hire Me</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div>
+      <div class="hero-tag"><span class="pulse-dot"></span>Available for Projects · India</div>
+      <h1 class="hero-name">Saket<br><span class="italic">Sahu</span></h1>
+      <p class="hero-role"><strong>AI Video Editor &amp; Motion Designer</strong> — 7+ years</p>
+      <p class="hero-body">
+        Crafting cinematic stories and immersive motion for <strong>Quess Corp</strong>, <strong>Pocket FM</strong>,
+        <strong>Primetrace</strong>, <strong>Createbytes</strong>,
+        music artists, and brands. From 3D renders to promo reels — every frame is intentional.
+      </p>
+      <div class="hero-actions">
+        <a href="#work" class="btn-ocean">View Work</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">7<sup>+</sup></div>
+          <div class="stat-label">Years of craft</div>
+        </div>
+        <div>
+          <div class="stat-num">110<sup>+</sup></div>
+          <div class="stat-label">Projects done</div>
+        </div>
+        <div>
+          <div class="stat-num">3<sup>×</sup></div>
+          <div class="stat-label">No.1 Ranked Apps</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-card">
+        <div class="deco-ring ring1"></div>
+        <div class="deco-ring ring2"></div>
+        <div class="floating-card">
+          <div class="fc-label">Current Role</div>
+          <div class="fc-val">Pocket FM</div>
+          <div class="fc-sub">Promo &amp; Show Editor · Apr 2026</div>
+        </div>
+        <div class="hero-photo-wrap">
+          <img src="https://static.wixstatic.com/media/615961_a96c8f8c12c843fcb014972db6e4702b~mv2.jpg" alt="Saket Sahu" onerror="this.style.display='none'">
+        </div>
+        <div class="floating-badge"><span class="dot-live"></span>Open to Work</div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      <div class="scroll-text">Scroll</div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-section">
+    <div class="ticker">
+      <div class="ticker-item">Video Editing</div>
+      <div class="ticker-item">AI Tools</div>
+      <div class="ticker-item">Motion Graphics</div>
+      <div class="ticker-item">3D Animation</div>
+      <div class="ticker-item">Color Grading</div>
+      <div class="ticker-item">VFX &amp; Compositing</div>
+      <div class="ticker-item">Sound Design</div>
+      <div class="ticker-item">Premiere Pro</div>
+      <div class="ticker-item">After Effects</div>
+      <div class="ticker-item">DaVinci Resolve</div>
+      <div class="ticker-item">Blender 3D</div>
+      <div class="ticker-item">Video Editing</div>
+      <div class="ticker-item">AI Tools</div>
+      <div class="ticker-item">Motion Graphics</div>
+      <div class="ticker-item">3D Animation</div>
+      <div class="ticker-item">Color Grading</div>
+      <div class="ticker-item">VFX &amp; Compositing</div>
+      <div class="ticker-item">Sound Design</div>
+      <div class="ticker-item">Premiere Pro</div>
+      <div class="ticker-item">After Effects</div>
+      <div class="ticker-item">DaVinci Resolve</div>
+      <div class="ticker-item">Blender 3D</div>
+    </div>
+  </div>
+
+  <!-- SELECTED WORK — Featured Videos -->
+  <section class="work-section" id="work">
+    <div class="work-header reveal">
+      <div>
+        <div class="section-eyebrow">Selected Work</div>
+        <h2 class="section-title">What I <em>Do</em></h2>
+      </div>
+    </div>
+
+    <div class="featured-grid">
+      <!-- AI Cinematic — Square -->
+      <div class="featured-card featured-square reveal" onclick="openCinemaModal('1D_zGfEhDSvvODEJO1lveo-ARlkxOtTa5','square')">
+        <div class="featured-thumb">
+          <img src="https://drive.google.com/thumbnail?id=1D_zGfEhDSvvODEJO1lveo-ARlkxOtTa5&sz=w800" alt="AI Cinematic Showreel" loading="lazy">
+        </div>
+        <div class="featured-play-btn">▶</div>
+        <div class="featured-info">
+          <div class="featured-tag">AI · Cinematic</div>
+          <div class="featured-title">AI Cinematic Showreel</div>
+        </div>
+      </div>
+
+      <!-- Creative Reels -->
+      <div class="featured-card featured-square reveal d1" onclick="openCinemaModal('1LEYUw9ewf-VddTf_1d156oyStPR9jru2','square')">
+        <div class="featured-thumb">
+          <img src="https://drive.google.com/thumbnail?id=1LEYUw9ewf-VddTf_1d156oyStPR9jru2&sz=w800" alt="Creative Reels" loading="lazy">
+        </div>
+        <div class="featured-play-btn">▶</div>
+        <div class="featured-info">
+          <div class="featured-tag">Creative · Reels</div>
+          <div class="featured-title">Creative Reels</div>
+        </div>
+      </div>
+
+      <!-- 3D Animation -->
+      <div class="featured-card featured-square reveal d2" onclick="openCinemaModal('1vyPuaT57qH8WoO_AuTqJ5wLxIGCfwtm-','square')">
+        <div class="featured-thumb">
+          <img src="https://drive.google.com/thumbnail?id=1vyPuaT57qH8WoO_AuTqJ5wLxIGCfwtm-&sz=w800" alt="3D Animation" loading="lazy">
+        </div>
+        <div class="featured-play-btn">▶</div>
+        <div class="featured-info">
+          <div class="featured-tag">3D · Animation</div>
+          <div class="featured-title">3D Animation</div>
+        </div>
+      </div>
+
+      <!-- Motion Reel -->
+      <div class="featured-card featured-square reveal d3" onclick="openCinemaModal('1Abmw5gPrjp--XtxEXCSgDe5kx5pMa97J','square')">
+        <div class="featured-thumb">
+          <img src="https://drive.google.com/thumbnail?id=1Abmw5gPrjp--XtxEXCSgDe5kx5pMa97J&sz=w800" alt="AI Pixar Style Video" loading="lazy">
+        </div>
+        <div class="featured-play-btn">▶</div>
+        <div class="featured-info">
+          <div class="featured-tag">AI · Pixar Style</div>
+          <div class="featured-title">AI Pixar Style Video</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPANIES — Minimal Strip -->
+  <section class="companies-strip">
+    <div class="companies-strip-inner reveal">
+      <span class="strip-label">Worked With</span>
+      <div class="strip-logos">
+        <a href="https://www.pocketfm.com" target="_blank" rel="noopener" class="strip-item">🎙 Pocket FM</a>
+        <span class="strip-dot">·</span>
+        <a href="https://primetrace.com/" target="_blank" rel="noopener" class="strip-item">⚡ Primetrace</a>
+        <span class="strip-dot">·</span>
+        <a href="https://play.google.com/store/apps/details?id=com.kutumb.android" target="_blank" rel="noopener" class="strip-item">🤝 Kutumb</a>
+        <span class="strip-dot">·</span>
+        <a href="https://play.google.com/store/apps/details?id=com.crafto.android" target="_blank" rel="noopener" class="strip-item">✦ Crafto</a>
+        <span class="strip-dot">·</span>
+        <a href="https://play.google.com/store/apps/details?id=com.polo.dating" target="_blank" rel="noopener" class="strip-item">🏇 Polo</a>
+        <span class="strip-dot">·</span>
+        <a href="https://www.instagram.com/socialsquadofficial/" target="_blank" rel="noopener" class="strip-item">📱 Social Squad</a>
+        <span class="strip-dot">·</span>
+        <a href="https://www.youtube.com/@KazukiOfficial" target="_blank" rel="noopener" class="strip-item">▶ Kazuki Official</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELECTED REELS -->
+  <section class="reel-section" id="reel">
+    <div class="reel-header reveal">
+      <div>
+        <div class="section-eyebrow">Recent Projects</div>
+        <h2 class="section-title">Selected <em>Works</em></h2>
+      </div>
+    </div>
+    <div class="masonry-grid" id="reelsGrid"></div>
+  </section>
+
+  <!-- CINEMA MODAL -->
+  <div class="cinema-modal" id="cinemaModal" onclick="closeCinemaModal()">
+    <div class="cinema-modal-content" id="cinemaModalContent" onclick="event.stopPropagation()">
+      <button class="cinema-modal-close" onclick="closeCinemaModal()">×</button>
+      <div class="cinema-player-container" id="cinemaPlayerContainer"></div>
+    </div>
+  </div>
+
+  <!-- ABOUT — Frames Tell Stories (last) -->
+  <section class="about-section" id="about">
+    <div class="reveal">
+      <div class="section-eyebrow">The Artist</div>
+      <h2 class="about-quote">
+        Frames<br><em>Tell</em><br><span class="stroke">Stories</span>
+      </h2>
+      <p class="about-body">
+        Based in <strong>Indore, India</strong> — self-taught, all skills earned on real projects with real clients. No courses. Just craft.<br><br>
+        From <strong>music videos</strong> to <strong>app UI animations</strong>, from 3D Blender renders to cinematic promo edits at Pocket FM — every frame is built with intention.
+      </p>
+      <a href="mailto:officialsaketsahu@gmail.com" class="btn-ocean">Let's Work Together</a>
+    </div>
+    <div class="about-right">
+      <div class="tool-glass-card reveal">
+        <div class="tool-logo-ae">Ae</div>
+        <div class="tool-card-name">After Effects</div>
+      </div>
+      <div class="tool-glass-card reveal d1">
+        <div class="tool-logo-pr">Pr</div>
+        <div class="tool-card-name">Premiere Pro</div>
+      </div>
+      <div class="tool-glass-card reveal d2">
+        <div class="tool-logo-blender">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM11.16 4.38C13.2 4.18 15.22 4.88 16.71 6.29C17.15 6.7 17.18 7.38 16.77 7.82C16.36 8.26 15.68 8.29 15.24 7.88C14.18 6.87 12.74 6.37 11.29 6.51C9.07 6.73 7.23 8.57 7.01 10.79C6.75 13.43 8.81 15.68 11.45 15.68C13.31 15.68 14.94 14.52 15.54 12.82C15.74 12.26 16.36 11.96 16.92 12.16C17.48 12.36 17.78 12.98 17.58 13.54C16.69 16.08 14.25 17.82 11.45 17.82C7.79 17.82 4.75 14.88 4.75 11.22C4.75 7.42 7.7 4.54 11.16 4.38ZM17.25 8.75C17.94 8.75 18.5 9.31 18.5 10C18.5 10.69 17.94 11.25 17.25 11.25C16.56 11.25 16 10.69 16 10C16 9.31 16.56 8.75 17.25 8.75Z" fill="#ff7f0e"/>
+          </svg>
+        </div>
+        <div class="tool-card-name">Blender 3D</div>
+      </div>
+      <div class="tool-glass-card reveal d3">
+        <div class="tool-logo-davinci">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)"/>
+            <path d="M12 5C10.34 5 9 6.34 9 8C9 9.66 10.34 11 12 11C13.66 11 15 9.66 15 8C15 6.34 13.66 5 12 5Z" fill="#ff4b4b"/>
+            <path d="M8.5 11C6.84 11 5.5 12.34 5.5 14C5.5 15.66 6.84 17 8.5 17C10.16 17 11.5 15.66 11.5 14C11.5 12.34 10.16 11 8.5 11Z" fill="#00ff66"/>
+            <path d="M15.5 11C13.84 11 12.5 12.34 12.5 14C12.5 15.66 13.84 17 15.5 17C17.16 17 18.5 15.66 18.5 14C18.5 12.34 17.16 11 15.5 11Z" fill="#0080ff"/>
+          </svg>
+        </div>
+        <div class="tool-card-name">DaVinci Resolve</div>
+      </div>
+      <div class="tool-glass-card reveal d1">
+        <div class="tool-logo-ps">Ps</div>
+        <div class="tool-card-name">Photoshop</div>
+      </div>
+      <div class="tool-glass-card reveal d2">
+        <div class="tool-logo-c4d">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#00c3ff" opacity="0.8"/>
+            <path d="M2 17L12 22L22 17V7L12 12L2 7V17Z" fill="#0077ff" opacity="0.6"/>
+            <path d="M12 12V22L22 17V7L12 12Z" fill="#0037a3" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="tool-card-name">Cinema 4D</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIALS -->
+  <section class="social-section">
+    <div class="social-inner reveal">
+      <div class="social-left">
+        <h3>Find Me <em>Online</em></h3>
+        <p>Sharing work, process &amp; creative experiments</p>
+      </div>
+      <div class="social-links">
+        <a href="https://www.instagram.com/iamrealsaket" class="social-link" target="_blank"><span class="sdot"></span>Instagram</a>
+        <a href="https://www.linkedin.com/in/saket-sahu-209748130/" class="social-link" target="_blank"><span class="sdot"></span>LinkedIn</a>
+        <a href="https://www.behance.net/iamrealsaket" class="social-link" target="_blank"><span class="sdot"></span>Behance</a>
+        <a href="https://www.artstation.com/realsaket" class="social-link" target="_blank"><span class="sdot"></span>ArtStation</a>
+        <a href="https://youtube.com/@Officialsaket" class="social-link" target="_blank"><span class="sdot"></span>YouTube</a>
+        <a href="https://www.twitter.com/iamrealsaket" class="social-link" target="_blank"><span class="sdot"></span>Twitter / X</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="contact">
+    <div class="cta-blob"></div>
+    <div class="cta-eyebrow reveal">Let's Make Something</div>
+    <h2 class="cta-headline reveal">Got a<br><em>Project</em><br><span class="stroke">in Mind?</span></h2>
+    <a href="mailto:officialsaketsahu@gmail.com" class="cta-email reveal">officialsaketsahu@gmail.com</a>
+    <div class="reveal"><a href="mailto:officialsaketsahu@gmail.com" class="btn-ocean">Start a Conversation</a></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-copy">© 2026 Saket Sahu · All rights reserved</div>
+    <div class="footer-logo">Saket Sahu</div>
+    <a href="#hero" class="footer-back">↑ Back to top</a>
+  </footer>
+
+  <script>
+    // ─ CURSOR ─
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx=0, my=0, rx=0, ry=0;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+    (function anim(){
+      cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+      rx+=(mx-rx)*.13; ry+=(my-ry)*.13;
+      ring.style.left=rx+'px'; ring.style.top=ry+'px';
+      requestAnimationFrame(anim);
+    })();
+    function addCursorHover(el) {
+      el.addEventListener('mouseenter',()=>{ cursor.classList.add('big'); ring.classList.add('big'); });
+      el.addEventListener('mouseleave',()=>{ cursor.classList.remove('big'); ring.classList.remove('big'); });
+    }
+    document.querySelectorAll('a,button,.featured-card,.masonry-item,.tool-glass-card,.strip-item').forEach(addCursorHover);
+
+    // ─ NAV ─
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60));
+
+    // ─ SCROLL REVEAL ─
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: .1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+
+
+    // ─ REELS DATA ─
+    const reelsData = [
+      { title:"Discord Banner 4K",  client:"Discord",         year:"2024", id:"1C1vuYYq8Har76RbK2Sn7vN_8fL6KonZm", aspect:"wide"     },
+      { title:"Prime Reel 12.4",    client:"Primetrace",      year:"2026", id:"10odOmgISb2v2__ZFF4NYXRtD3PG71tIE", aspect:"vertical" },
+      { title:"Logo Anamorphic",    client:"Branding",        year:"2025", id:"1sVv0VzU_NwY30-bekniJO83pSifkuJ3N", aspect:"square"   },
+      { title:"Engain Credits",     client:"Engain",          year:"2024", id:"16uclfw6ekJwl3_TNulvOkESCKgAcW72p", aspect:"wide"     },
+      { title:"Prime Reel 11.3",    client:"Primetrace",      year:"2025", id:"1wHzOLvZWrq0ZVt970W9dr8y2BvYYIt9E", aspect:"vertical" },
+      { title:"Energy Drink Promo", client:"Commercial",      year:"2025", id:"1LMfWiPKcdnZIoTP4trruRINRtat1duHn", aspect:"vertical" },
+      { title:"Loading Loop",       client:"Interface",       year:"2024", id:"1G8G9Hg8GzQ7ElOnrxRbArK7rP1K1CuL-", aspect:"square"   },
+      { title:"LKS FINAL VFX",      client:"LKS",             year:"2025", id:"17DJOmZBf9f0NADdB5aJGwtdnCdomi8x4", aspect:"vertical" },
+      { title:"LKS - New Era",      client:"LKS",             year:"2026", id:"1R_VFQl-S5pyafHvvqdYNeh1614S9gDgS", aspect:"vertical" },
+      { title:"Motion Graphics",    client:"Mo Graphs",       year:"2025", id:"1Q18J8Oj3b-sQmWNOFXgRGWIlFSh5u6wn", aspect:"vertical" },
+      { title:"ClickUp Animation",  client:"Click Up",        year:"2025", id:"13FIRzgxwECwoBaBXf3Gs4bHwRCChffR1", aspect:"vertical" },
+      { title:"Pink Mango Monsoon", client:"Monsoon",         year:"2025", id:"1VEsE5eH10tqlwDqKW6tWAbbkvATJmY6t", aspect:"vertical" },
+      { title:"CB Video v2",        client:"CreateBytes",     year:"2025", id:"1sU_5cp7rMaPhz-rHgRUFLHU8QmN14uJN", aspect:"vertical" },
+      { title:"Hela Final Render",  client:"Hela",            year:"2025", id:"1ZjwOhJ1AljoM__lQb8Lt73VBZSs9Bfi9", aspect:"vertical" }
+    ];
+
+    // ─ RENDER MASONRY GRID ─
+    function renderReels() {
+      const grid = document.getElementById('reelsGrid');
+      if (!grid) return;
+      reelsData.forEach((reel, index) => {
+        const item = document.createElement('div');
+        item.className = 'masonry-item masonry-' + reel.aspect + ' reveal';
+        item.style.transitionDelay = (index * 0.05) + 's';
+        item.onclick = () => openCinemaModal(reel.id, reel.aspect);
+        item.innerHTML = `
+          <div class="masonry-thumb">
+            <img src="https://drive.google.com/thumbnail?id=${reel.id}&sz=w600"
+                 alt="${reel.title}" loading="lazy"
+                 onerror="this.parentElement.style.background='rgba(29,122,150,0.15)'">
+            <div class="masonry-overlay">
+              <div class="masonry-play">▶</div>
+              <div class="masonry-info">
+                <div class="masonry-client">${reel.client} · ${reel.year}</div>
+                <div class="masonry-title">${reel.title}</div>
+              </div>
+            </div>
+          </div>`;
+        addCursorHover(item);
+        grid.appendChild(item);
+        setTimeout(() => obs.observe(item), 10);
+      });
+    }
+    renderReels();
+
+    // ─ CINEMA MODAL ─
+    const modal          = document.getElementById('cinemaModal');
+    const playerContainer= document.getElementById('cinemaPlayerContainer');
+    const modalContent   = document.getElementById('cinemaModalContent');
+
+    function openCinemaModal(id, aspect) {
+      if (aspect === 'vertical') {
+        modalContent.style.width  = 'min(400px, 90vw)';
+        modalContent.style.height = 'min(720px, 88vh)';
+      } else if (aspect === 'wide') {
+        modalContent.style.width  = 'min(900px, 96vw)';
+        modalContent.style.height = 'min(510px, 58vh)';
+      } else {
+        modalContent.style.width  = 'min(640px, 92vw)';
+        modalContent.style.height = 'min(640px, 80vh)';
+      }
+      playerContainer.innerHTML = `<iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay" style="width:100%;height:100%;border:none;border-radius:12px;"></iframe>`;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCinemaModal() {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+      setTimeout(() => { playerContainer.innerHTML = ''; }, 400);
+    }
+
+    // close on Escape
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCinemaModal(); });
+  </script>
+</body>
+</html>
